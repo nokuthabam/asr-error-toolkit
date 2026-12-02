@@ -17,3 +17,5 @@ coverage.xml
 # IDE
 .vscode/
 .idea/
+# Hypothesis property-based testing cache
+.hypothesis/
