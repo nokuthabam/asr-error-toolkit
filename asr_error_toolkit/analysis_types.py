@@ -10,6 +10,13 @@ from .sequence_alignment import AlignmentStep
 Token = TypeVar("Token")
 
 
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .segmentation_types import SegmentationAnalysis
+
+
 @dataclass(frozen=True, slots=True)
 class ErrorCounts:
     """Edit-operation counts for a sequence of linguistic units."""
@@ -143,6 +150,7 @@ class TranscriptAnalysis:
     character_no_spaces_analysis: SequenceAnalysis[str]
 
     word_details: tuple[WordAnalysis, ...]
+    segmentation: "SegmentationAnalysis | None" = None
 
     @property
     def wer(self) -> float | None:

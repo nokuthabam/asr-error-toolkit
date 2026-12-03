@@ -241,6 +241,8 @@ def analyse_transcripts(
     hypothesis: str,
     *,
     profile: NormalisationProfile = "default",
+    include_segmentation: bool = False,
+    max_group_size: int = 4,
 ) -> TranscriptAnalysis:
     """
     Perform hierarchical word and character error analysis.
@@ -257,6 +259,17 @@ def analyse_transcripts(
 
     Character analysis operates on Unicode code points.
     """
+
+
+    if type(include_segmentation) is not bool:
+        raise TypeError(
+            "include_segmentation must be a boolean."
+        )
+
+    from .segmentation_types import _validate_max_group_size
+
+    _validate_max_group_size(max_group_size)
+
 
     reference_raw = reference
     hypothesis_raw = hypothesis
@@ -319,6 +332,24 @@ def analyse_transcripts(
         word_analysis,
     )
 
+
+    segmentation = None
+
+    if include_segmentation:
+
+        from .segmentation import (
+            _analyse_normalised_segmentation,
+        )
+
+        segmentation = _analyse_normalised_segmentation(
+            reference,
+            hypothesis,
+            reference_raw=reference_raw,
+            hypothesis_raw=hypothesis_raw,
+            profile=profile,
+            max_group_size=max_group_size,
+        )
+
     return TranscriptAnalysis(
         reference_raw=reference_raw,
         hypothesis_raw=hypothesis_raw,
@@ -336,4 +367,5 @@ def analyse_transcripts(
             character_no_spaces_analysis
         ),
         word_details=word_details,
+        segmentation=segmentation,
     )
